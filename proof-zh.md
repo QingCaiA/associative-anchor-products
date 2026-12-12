@@ -1,6 +1,6 @@
 # 三维锚积何时满足结合律？
 
-[English](README.md) · [英文研究简报](anchor-products.pdf) · [验证程序](verify.py)
+[English](README.md) · [英文研究简报](anchor-products.pdf) · [Lean 证明](AnchorProducts/Problems.lean) · [公理检查](Audit.lean)
 
 N. J. Wildberger 在 2026 年 12 月 9 日提交的两篇预印本中，分别提出了[欧氏空间问题 80](https://arxiv.org/pdf/2612.14416v1#page=31) 和[闵可夫斯基空间问题 90](https://arxiv.org/pdf/2612.14430v1#page=34)。两题都已经给出一族满足结合律的参数，并问是否还有其他参数。
 
@@ -147,7 +147,29 @@ $$
 
 这证明额外限制下 $\delta=1$ 在三元素域确实成立。
 
-## 五、复核方式
+## 五、复核 Lean 形式化证明
+
+项目使用 Lean 4.19.0，Mathlib 的提交版本已锁定在 [lake-manifest.json](lake-manifest.json)。在已安装 Lean 与 Lake 的环境中，从仓库根目录运行以下命令。第一条命令用于获取依赖的预编译缓存，已有缓存时可以跳过。
+
+~~~sh
+lake exe cache get
+lake build
+lake env lean -DwarningAsError=true Audit.lean
+~~~
+
+| 结论 | Lean 定理（命名空间 `AnchorProducts`） |
+|---|---|
+| 欧氏空间问题 80 和闵可夫斯基空间问题 90 | [problem80 与 problem90](AnchorProducts/Problems.lean) |
+| 两种括号顺序的差值公式 | [star_difference](AnchorProducts/Scalar.lean) |
+| 一般可逆对称分子矩阵、任意双线性分母与逆元配对检验 | [matrix_classification](AnchorProducts/Classification.lean) |
+| 仅要求三个输入满足旋转条件 | [input_classification](AnchorProducts/Problems.lean) |
+| 所有输入及结果均须满足旋转条件，含三元素域例外 | [chart_classification](AnchorProducts.lean) |
+
+[基本定义](AnchorProducts/Basic.lean)中的 `Defined` 明确要求四个分母都非零。[坐标定义](AnchorProducts/Geometry.lean)中的 `false` 表示欧氏空间，`true` 表示闵可夫斯基空间。原题的两个标量定理还覆盖了 $\gamma=0$ 的情形。额外限制下的分类保留 $\gamma\ne0$ 的前提。
+
+构建时将警告视为错误。[公理检查程序](Audit.lean)会打印主要定理的类型和公理依赖，并遍历整个证明库中的逻辑声明，包括私有引理。若传递依赖超出 `propext`、`Classical.choice`、`Quot.sound`，检查失败。
+
+## 六、独立复核有限域计算
 
 运行环境为 Python 3.10 或以上，无第三方依赖。
 

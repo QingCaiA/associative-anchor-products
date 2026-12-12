@@ -1,0 +1,6 @@
+/.lake/
+/lean_packages/
+__pycache__/
+*.olean
+*.ilean
+*.pyc

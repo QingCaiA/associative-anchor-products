@@ -1,6 +1,6 @@
 # Associativity of three-dimensional anchor products
 
-[中文证明](proof-zh.md) · [Research note (PDF)](anchor-products.pdf) · [Exact checks](verify.py)
+[中文证明](proof-zh.md) · [Research note (PDF)](anchor-products.pdf) · [Lean proofs](AnchorProducts/Problems.lean) · [Axiom audit](Audit.lean) · [Finite checks](verify.py)
 
 **Answer to Wildberger’s Problems 80 and 90.** In both geometries the necessary and sufficient condition is
 
@@ -9,6 +9,33 @@ $$
 $$
 
 The [Euclidean](https://arxiv.org/pdf/2612.14416v1#page=31) and [Minkowski](https://arxiv.org/pdf/2612.14430v1#page=34) questions ask whether other parameter pairs work. A single family of test triples rules them all out, even over the field of three elements. The proof below also classifies every bilinear denominator for a larger family of numerators.
+
+## Machine-checked proofs
+
+The proofs use **Lean 4.19.0** and [Mathlib at the pinned revision](https://github.com/leanprover-community/mathlib4/tree/c44e0c8ee63ca166450922a373c7409c5d26b00b). They cover finite and infinite fields with $2\ne0$. Each declaration below is in the namespace `AnchorProducts`.
+
+| Statement | Lean declaration |
+|---|---|
+| Problem 80, Euclidean | [problem80](AnchorProducts/Problems.lean) |
+| Problem 90, Minkowski | [problem90](AnchorProducts/Problems.lean) |
+| Explicit difference of the two bracketings | [star_difference](AnchorProducts/Scalar.lean) |
+| Invertible symmetric numerator matrix, arbitrary bilinear denominator, inverse-pair test | [matrix_classification](AnchorProducts/Classification.lean) |
+| Only the three inputs must be in the chart | [input_classification](AnchorProducts/Problems.lean) |
+| Every value must be in the chart, including the order-three exception | [chart_classification](AnchorProducts.lean) |
+
+To check the translation, start with [the comparison domain](AnchorProducts/Basic.lean) and [the coordinate formulas](AnchorProducts/Geometry.lean). Lean defines the inverse of zero to be zero, so the predicate `Defined` explicitly guards all four divisions. The two main theorems also cover $\gamma=0$. The strict-chart classification retains the original assumption $\gamma\ne0$.
+
+### Rebuild and audit
+
+From the repository root with Lean and Lake installed, use the pinned toolchain and dependency manifest. The first command fetches precompiled dependencies and can be omitted if they are available locally.
+
+~~~sh
+lake exe cache get
+lake build
+lake env lean -DwarningAsError=true Audit.lean
+~~~
+
+The library treats warnings as errors. [Audit.lean](Audit.lean) prints the main statements and their axiom dependencies. It also traverses the dependencies of every logical declaration in the project modules, including private lemmas, and fails on any axiom outside `propext`, `Classical.choice` and `Quot.sound`. The Python checks below are independent of the Lean proofs.
 
 ## 1. The question and its domain
 
